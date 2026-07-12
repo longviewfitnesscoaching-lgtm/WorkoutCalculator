@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0d0c">
+  <title>Workout Time Calculator</title>
+  <style>
+    :root {
+      --green: #8fc31f;
+      --green-bright: #a8e126;
+      --green-dark: #5f870d;
+      --black: #080a09;
+      --panel: #101311;
+      --panel-2: #151916;
+      --line: #303732;
+      --text: #f2f5f1;
+      --muted: #aab3ab;
+      --danger: #d45a52;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { font-size: 90%; }
+
+    body {
+      margin: 0;
+      background: var(--black);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 10px;
+    }
+
+    .sheet {
+      background: linear-gradient(180deg, #0d100e, #090b0a);
+      border: 1px solid #252b27;
+      border-radius: 14px;
+      padding: clamp(12px, 2.5vw, 22px);
+    }
+
+    .title-block {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 14px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--green);
+    }
+
+    .title-block h1 {
+      margin: 0;
+      color: white;
+      font-size: clamp(24px, 5vw, 39px);
+      line-height: .95;
+      text-transform: uppercase;
+      letter-spacing: -1px;
+    }
+
+    .title-block h2 {
+      margin: 5px 0 0;
+      color: var(--green);
+      font-size: clamp(13px, 2.4vw, 18px);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin: 12px 0;
+    }
+
+    .summary-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      text-align: center;
+      padding: 9px 7px;
+    }
+
+    .summary-card.highlight {
+      border-color: var(--green);
+      box-shadow: inset 0 0 0 1px rgba(143,195,31,.15);
+    }
+
+    .summary-card span {
+      display: block;
+      color: var(--muted);
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .7px;
+      font-weight: 700;
+    }
+
+    .summary-card strong {
+      display: block;
+      color: var(--green-bright);
+      font-size: 1.45rem;
+      margin-top: 3px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 7px;
+      padding: 8px 11px;
+      font-size: .78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: var(--green);
+      color: #0a0c0a;
+    }
+
+    .primary:hover { background: var(--green-bright); }
+
+    .secondary {
+      background: #202621;
+      color: white;
+      border: 1px solid #3b443d;
+    }
+
+    .danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid #5a302d;
+    }
+
+    .exercise-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .exercise-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .exercise-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+      background: #0d100e;
+    }
+
+    .exercise-name {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: white;
+      font-size: 1.15rem;
+      font-weight: 800;
+      padding: 5px 3px;
+    }
+
+    .exercise-name:focus {
+      outline: 1px solid var(--green);
+      border-radius: 5px;
+    }
+
+    .exercise-time {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .exercise-time span {
+      display: block;
+      color: var(--muted);
+      font-size: .62rem;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+    }
+
+    .exercise-time strong {
+      color: var(--green-bright);
+      font-size: 1.25rem;
+    }
+
+    .exercise-body {
+      display: grid;
+      grid-template-columns: .95fr .9fr 1.15fr;
+    }
+
+    .block {
+      padding: 10px;
+      min-width: 0;
+    }
+
+    .block + .block {
+      border-left: 1px solid var(--line);
+    }
+
+    .block-title {
+      margin: 0 0 7px;
+      color: var(--green);
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      font-weight: 900;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 6px;
+    }
+
+    .tempo-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 5px;
+    }
+
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: .62rem;
+      text-transform: uppercase;
+      letter-spacing: .35px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      margin-top: 4px;
+      background: #0c0f0d;
+      color: white;
+      border: 1px solid #3b443d;
+      border-radius: 6px;
+      padding: 7px 4px;
+      font-size: .9rem;
+      text-align: center;
+    }
+
+    input:focus {
+      outline: 2px solid rgba(143,195,31,.2);
+      border-color: var(--green);
+    }
+
+    .tempo-display {
+      margin-top: 7px;
+      background: #0b0e0c;
+      border: 1px solid #34402f;
+      border-radius: 6px;
+      padding: 6px;
+      text-align: center;
+      color: var(--green-bright);
+      font-weight: 900;
+      letter-spacing: 2px;
+      font-size: .95rem;
+    }
+
+    .card-footer {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr) auto;
+      gap: 5px;
+      align-items: center;
+      background: var(--panel-2);
+      border-top: 1px solid var(--line);
+      padding: 7px 9px;
+    }
+
+    .mini-stat {
+      text-align: center;
+    }
+
+    .mini-stat span {
+      display: block;
+      color: var(--muted);
+      font-size: .56rem;
+      text-transform: uppercase;
+      letter-spacing: .35px;
+      font-weight: 700;
+    }
+
+    .mini-stat strong {
+      display: block;
+      margin-top: 2px;
+      color: white;
+      font-size: .82rem;
+    }
+
+    .mini-stat.total strong { color: var(--green-bright); }
+
+    .remove-btn {
+      padding: 7px 9px;
+      font-size: .7rem;
+    }
+
+    .formula {
+      margin-top: 11px;
+      padding: 9px 11px;
+      background: var(--panel);
+      border-left: 4px solid var(--green);
+      border-radius: 6px;
+      color: var(--muted);
+      font-size: .72rem;
+      line-height: 1.4;
+    }
+
+    .footer-total {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0d100e;
+      border: 1px solid var(--green-dark);
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+
+    .footer-total span {
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: .72rem;
+      letter-spacing: .8px;
+      font-weight: 800;
+    }
+
+    .footer-total strong {
+      color: var(--green-bright);
+      font-size: 1.45rem;
+    }
+
+    @media (max-width: 760px) {
+      .exercise-body {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .block:nth-child(3) {
+        grid-column: 1 / -1;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .card-footer {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .remove-btn {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .page { padding: 5px; }
+      .sheet { padding: 9px; border-radius: 9px; }
+      .title-block { align-items: flex-start; }
+      .summary-grid { gap: 4px; }
+      .summary-card { padding: 7px 3px; }
+      .summary-card strong { font-size: 1.15rem; }
+      .exercise-body { grid-template-columns: 1fr; }
+      .block + .block {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+      .block:nth-child(3) { grid-column: auto; }
+      .tempo-grid { grid-template-columns: repeat(4, 1fr); }
+      .card-footer { grid-template-columns: repeat(2, 1fr); }
+      .remove-btn { grid-column: 1 / -1; }
+    }
+
+    @media print {
+      body { background: white; color: black; }
+      .page { max-width: none; padding: 0; }
+      .sheet { box-shadow: none; border: 0; }
+      .toolbar, .remove-btn, .formula { display: none; }
+      .exercise-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="sheet">
+      <header class="title-block">
+        <div>
+          <h1>Workout Time Calculator</h1>
+          <h2>Session Template</h2>
+        </div>
+      </header>
+
+      <section class="summary-grid">
+        <div class="summary-card">
+          <span>Exercises</span>
+          <strong id="exerciseCount">1</strong>
+        </div>
+        <div class="summary-card">
+          <span>Total sets</span>
+          <strong id="setCount">0</strong>
+        </div>
+        <div class="summary-card highlight">
+          <span>Total session</span>
+          <strong id="sessionTotal">00:00</strong>
+        </div>
+      </section>
+
+      <div class="toolbar">
+        <button class="primary" id="addExercise">+ Add exercise</button>
+        <button class="secondary" id="saveSession">Save</button>
+        <button class="secondary" id="loadSession">Load</button>
+        <button class="secondary" onclick="window.print()">Print</button>
+        <button class="danger" id="clearSession">Clear all</button>
+      </div>
+
+      <section id="exerciseList" class="exercise-list"></section>
+
+      <div class="formula">
+        <strong>Calculation:</strong> rep time = eccentric + pause + concentric + pause.
+        Rest after warm-up is calculated separately from rest between working sets.
+        No working-set rest is added after the final working set.
+      </div>
+
+      <div class="footer-total">
+        <span>Total session time</span>
+        <strong id="footerSessionTotal">00:00</strong>
+      </div>
+    </section>
+  </main>
+
+  <template id="exerciseTemplate">
+    <article class="exercise-card">
+      <div class="exercise-header">
+        <input class="exercise-name" type="text" value="New Exercise" aria-label="Exercise name">
+        <div class="exercise-time">
+          <span>Exercise total</span>
+          <strong class="exercise-total">00:00</strong>
+        </div>
+      </div>
+
+      <div class="exercise-body">
+        <div class="block">
+          <p class="block-title">Sets and reps</p>
+          <div class="field-grid">
+            <label>Warm-up sets
+              <input class="warmup-sets" type="number" min="0" step="1" value="1">
+            </label>
+            <label>Warm-up reps
+              <input class="warmup-reps" type="number" min="0" step="1" value="10">
+            </label>
+            <label>Working sets
+              <input class="work-sets" type="number" min="0" step="1" value="3">
+            </label>
+            <label>Working reps
+              <input class="work-reps" type="number" min="0" step="1" value="10">
+            </label>
+          </div>
+        </div>
+
+        <div class="block">
+          <p class="block-title">Rest (seconds)</p>
+          <div class="field-grid">
+            <label>After warm-up set
+              <input class="warmup-rest" type="number" min="0" step="5" value="60">
+            </label>
+            <label>Between working sets
+              <input class="work-rest" type="number" min="0" step="5" value="90">
+            </label>
+          </div>
+        </div>
+
+        <div class="block">
+          <p class="block-title">Tempo (seconds)</p>
+          <div class="tempo-grid">
+            <label>Eccentric
+              <input class="eccentric" type="number" min="0" step="0.5" value="2">
+            </label>
+            <label>Pause
+              <input class="pause-one" type="number" min="0" step="0.5" value="0">
+            </label>
+            <label>Concentric
+              <input class="concentric" type="number" min="0" step="0.5" value="1">
+            </label>
+            <label>Pause
+              <input class="pause-two" type="number" min="0" step="0.5" value="0">
+            </label>
+          </div>
+          <div class="tempo-display">2-0-1-0</div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <div class="mini-stat">
+          <span>Warm-up work</span>
+          <strong class="warmup-time">00:00</strong>
+        </div>
+        <div class="mini-stat">
+          <span>Working time</span>
+          <strong class="work-time">00:00</strong>
+        </div>
+        <div class="mini-stat">
+          <span>Rest time</span>
+          <strong class="rest-time">00:00</strong>
+        </div>
+        <div class="mini-stat total">
+          <span>Total</span>
+          <strong class="footer-exercise-total">00:00</strong>
+        </div>
+        <button class="danger remove-btn">Remove</button>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    const exerciseList = document.getElementById('exerciseList');
+    const template = document.getElementById('exerciseTemplate');
+
+    function numberValue(card, selector) {
+      const value = parseFloat(card.querySelector(selector).value);
+      return Number.isFinite(value) && value >= 0 ? value : 0;
+    }
+
+    function formatTime(seconds) {
+      const total = Math.round(seconds);
+      const hours = Math.floor(total / 3600);
+      const minutes = Math.floor((total % 3600) / 60);
+      const secs = total % 60;
+
+      return hours > 0
+        ? `${hours}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
+        : `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function calculateCard(card) {
+      const warmupSets = numberValue(card, '.warmup-sets');
+      const warmupReps = numberValue(card, '.warmup-reps');
+      const workSets = numberValue(card, '.work-sets');
+      const workReps = numberValue(card, '.work-reps');
+
+      const warmupRest = numberValue(card, '.warmup-rest');
+      const workRest = numberValue(card, '.work-rest');
+
+      const eccentric = numberValue(card, '.eccentric');
+      const pauseOne = numberValue(card, '.pause-one');
+      const concentric = numberValue(card, '.concentric');
+      const pauseTwo = numberValue(card, '.pause-two');
+
+      const repSeconds = eccentric + pauseOne + concentric + pauseTwo;
+      const warmupTime = warmupSets * warmupReps * repSeconds;
+      const workTime = workSets * workReps * repSeconds;
+
+      const warmupRestPeriods =
+        workSets > 0 ? warmupSets : Math.max(warmupSets - 1, 0);
+
+      const workRestPeriods = Math.max(workSets - 1, 0);
+
+      const restTime =
+        (warmupRestPeriods * warmupRest) +
+        (workRestPeriods * workRest);
+
+      const totalSets = warmupSets + workSets;
+      const total = warmupTime + workTime + restTime;
+
+      card.querySelector('.tempo-display').textContent =
+        `${eccentric}-${pauseOne}-${concentric}-${pauseTwo}`;
+
+      card.querySelector('.warmup-time').textContent = formatTime(warmupTime);
+      card.querySelector('.work-time').textContent = formatTime(workTime);
+      card.querySelector('.rest-time').textContent = formatTime(restTime);
+      card.querySelector('.exercise-total').textContent = formatTime(total);
+      card.querySelector('.footer-exercise-total').textContent = formatTime(total);
+
+      return { total, totalSets };
+    }
+
+    function recalculate() {
+      let sessionSeconds = 0;
+      let totalSets = 0;
+      const cards = [...exerciseList.querySelectorAll('.exercise-card')];
+
+      cards.forEach(card => {
+        const result = calculateCard(card);
+        sessionSeconds += result.total;
+        totalSets += result.totalSets;
+      });
+
+      const formatted = formatTime(sessionSeconds);
+      document.getElementById('exerciseCount').textContent = cards.length;
+      document.getElementById('setCount').textContent = totalSets;
+      document.getElementById('sessionTotal').textContent = formatted;
+      document.getElementById('footerSessionTotal').textContent = formatted;
+    }
+
+    function attachEvents(card) {
+      card.querySelectorAll('input').forEach(input => {
+        input.addEventListener('input', recalculate);
+      });
+
+      card.querySelector('.remove-btn').addEventListener('click', () => {
+        card.remove();
+        if (!exerciseList.children.length) addExercise();
+        recalculate();
+      });
+    }
+
+    function addExercise(data = null) {
+      const fragment = template.content.cloneNode(true);
+      const card = fragment.querySelector('.exercise-card');
+
+      if (data) {
+        const map = {
+          name: '.exercise-name',
+          warmupSets: '.warmup-sets',
+          warmupReps: '.warmup-reps',
+          workSets: '.work-sets',
+          workReps: '.work-reps',
+          warmupRest: '.warmup-rest',
+          workRest: '.work-rest',
+          eccentric: '.eccentric',
+          pauseOne: '.pause-one',
+          concentric: '.concentric',
+          pauseTwo: '.pause-two'
+        };
+
+        Object.entries(map).forEach(([key, selector]) => {
+          if (data[key] !== undefined) {
+            card.querySelector(selector).value = data[key];
+          }
+        });
+      }
+
+      attachEvents(card);
+      exerciseList.appendChild(card);
+      recalculate();
+    }
+
+    function collectData() {
+      return [...exerciseList.querySelectorAll('.exercise-card')].map(card => ({
+        name: card.querySelector('.exercise-name').value,
+        warmupSets: numberValue(card, '.warmup-sets'),
+        warmupReps: numberValue(card, '.warmup-reps'),
+        workSets: numberValue(card, '.work-sets'),
+        workReps: numberValue(card, '.work-reps'),
+        warmupRest: numberValue(card, '.warmup-rest'),
+        workRest: numberValue(card, '.work-rest'),
+        eccentric: numberValue(card, '.eccentric'),
+        pauseOne: numberValue(card, '.pause-one'),
+        concentric: numberValue(card, '.concentric'),
+        pauseTwo: numberValue(card, '.pause-two')
+      }));
+    }
+
+    document.getElementById('addExercise').addEventListener('click', () => addExercise());
+
+    document.getElementById('saveSession').addEventListener('click', () => {
+      localStorage.setItem('workoutTimeCalculatorV3', JSON.stringify(collectData()));
+      alert('Session saved in this browser.');
+    });
+
+    document.getElementById('loadSession').addEventListener('click', () => {
+      const saved = localStorage.getItem('workoutTimeCalculatorV3');
+
+      if (!saved) {
+        alert('No saved session was found.');
+        return;
+      }
+
+      try {
+        const data = JSON.parse(saved);
+        exerciseList.innerHTML = '';
+        data.forEach(item => addExercise(item));
+        recalculate();
+      } catch {
+        alert('The saved session could not be loaded.');
+      }
+    });
+
+    document.getElementById('clearSession').addEventListener('click', () => {
+      if (!confirm('Clear every exercise?')) return;
+      exerciseList.innerHTML = '';
+      addExercise();
+    });
+
+    addExercise({
+      name: '45 Degree Leg Press',
+      warmupSets: 1,
+      warmupReps: 12,
+      workSets: 3,
+      workReps: 10,
+      warmupRest: 60,
+      workRest: 90,
+      eccentric: 2,
+      pauseOne: 0,
+      concentric: 1,
+      pauseTwo: 0
+    });
+  </script>
+</body>
+</html>
